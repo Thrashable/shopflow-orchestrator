@@ -1,0 +1,33 @@
+{
+  "name": "shopflow-orchestrator",
+  "version": "1.0.0",
+  "description": "Automated pipeline that turns raw automotive inspection notes into priced repair orders, empathetic customer notifications, and advisor cheat sheets — with an autonomous self-correcting resilience layer.",
+  "author": "Portfolio project for Stress Free Auto Care",
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "src/orchestrator.js",
+  "scripts": {
+    "site": "node scripts/site-server.js",
+    "demo": "node scripts/demo.js",
+    "demo:json": "node scripts/demo.js --json",
+    "preview": "node scripts/build-preview.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^0.40.0"
+  },
+  "keywords": [
+    "automotive",
+    "orchestration",
+    "pipeline",
+    "resilience",
+    "circuit-breaker",
+    "llm",
+    "claude"
+  ]
+}

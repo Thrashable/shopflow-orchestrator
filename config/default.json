@@ -1,0 +1,15 @@
+{
+  "shopTier": "STANDARD",
+  "maxRetries": 3,
+  "retryBaseDelayMs": 250,
+  "retryMaxDelayMs": 4000,
+  "retryJitterRatio": 0.3,
+  "circuitBreakerThreshold": 5,
+  "circuitBreakerCooldownMs": 60000,
+  "perStageTimeoutMs": 12000,
+  "pipelineTimeoutMs": 30000,
+  "emergencyPricingMarkupMultiplier": 1.85,
+  "flagForReviewThresholdUsd": 1500,
+  "smsMaxChars": 480,
+  "approvalLinkBaseUrl": "https://approve.shopflow.app/r/"
+}

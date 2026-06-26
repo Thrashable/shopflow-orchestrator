@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e56">
+<title>ShopFlow-Orchestrator · Interactive prototype</title>
+<style>
+  :root{
+    --bg:#eef0f1; --surface:#ffffff; --surface2:#f3f5f6; --line:#e2e5e7;
+    --text:#15201c; --muted:#5f6b66; --accent:#0f6e56; --accent-d:#0a5240; --info:#185fa5;
+    --crit-bg:#fdeceb; --crit-fg:#b42318; --rec-bg:#fff6e6; --rec-fg:#9a5b08; --adv-bg:#e9f7ef; --adv-fg:#067647;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f120e; --surface:#1a1e19; --surface2:#22271f; --line:#333a30;
+      --text:#eef1ea; --muted:#a6b0a4; --accent:#19a37f; --accent-d:#0f6e56; --info:#85b7eb;
+      --crit-bg:#3a1714; --crit-fg:#ff9a90; --rec-bg:#3a2a0d; --rec-fg:#f4c074; --adv-bg:#10301f; --adv-fg:#7ad6a0; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+  header{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--line);
+    padding:12px 16px calc(8px + env(safe-area-inset-top))}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
+  .brand small{font-weight:400;color:var(--muted);font-size:12px;display:block;margin-top:1px}
+  .tabs{display:flex;gap:4px;margin-top:10px;background:var(--surface2);border-radius:10px;padding:3px}
+  .tabs button{flex:1;border:none;background:transparent;color:var(--muted);font-size:12.5px;font-weight:500;
+    padding:8px 4px;border-radius:8px;cursor:pointer;font-family:inherit}
+  .tabs button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .tabs button:disabled{opacity:.4}
+  main{flex:1;padding:16px 16px 40px}
+  h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:22px 0 10px}
+  h2:first-child{margin-top:4px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px;font-weight:500}
+  textarea,select{width:100%;font-family:inherit;font-size:14px;color:var(--text);background:var(--surface2);
+    border:1px solid var(--line);border-radius:10px;padding:11px 12px;resize:vertical}
+  textarea{min-height:84px;line-height:1.5}
+  select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235f6b66' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+  .row{display:flex;gap:10px}
+  .row>div{flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
+  .chip{font-size:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);
+    border-radius:20px;padding:7px 12px;cursor:pointer;font-family:inherit}
+  .chip:active{transform:scale(.97)}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+  .toggle:first-child{border-top:none}
+  .toggle .lab{font-size:13.5px}
+  .toggle .lab small{display:block;color:var(--muted);font-size:11.5px}
+  .sw{position:relative;width:46px;height:28px;flex:0 0 auto}
+  .sw input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .sw span{position:absolute;inset:0;background:var(--accent);border-radius:20px;transition:.15s;pointer-events:none}
+  .sw span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:.15s}
+  .sw input:not(:checked)+span{background:#c2473a}
+  .sw input:checked+span::after{transform:translateX(18px)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:#fff;
+    border:none;border-radius:11px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:6px}
+  .btn:active{background:var(--accent-d)}
+  .btn.sec{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .empty{text-align:center;color:var(--muted);padding:48px 20px;font-size:14px}
+  .empty svg{opacity:.4;margin-bottom:10px}
+  .phone{background:var(--surface2);border-radius:18px;padding:14px 12px}
+  .phone .who{text-align:center;font-size:11.5px;color:var(--muted);margin:0 0 10px}
+  .bubble{background:var(--surface);border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:4px;
+    padding:12px 14px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .li{border-top:1px solid var(--line);padding:13px 0;cursor:pointer}
+  .li:first-of-type{border-top:none}
+  .li-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .li-t{font-weight:600;font-size:14px}
+  .li-p{font-weight:600;font-size:14px;white-space:nowrap}
+  .badge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:6px;margin-top:6px}
+  .b-crit{background:var(--crit-bg);color:var(--crit-fg)} .b-rec{background:var(--rec-bg);color:var(--rec-fg)} .b-adv{background:var(--adv-bg);color:var(--adv-fg)}
+  .li-body{max-height:0;overflow:hidden;transition:max-height .25s ease}
+  .li.open .li-body{max-height:420px}
+  .li-note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .li-safe{font-size:12px;background:var(--surface2);border-radius:8px;padding:8px 10px;margin:8px 0 0}
+  .li-cue{font-size:11px;color:var(--muted);margin:6px 0 0}
+  .totals{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:3px 0}
+  .totals b{color:var(--text)}
+  .banner{background:var(--rec-bg);color:var(--rec-fg);border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
+  .ava{width:40px;height:40px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--info);font-size:14px}
+  .tp{border-top:1px solid var(--line);padding:11px 0}
+  .tp:first-of-type{border-top:none}
+  .tp .hook{font-size:13px}
+  .tp .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .obj .q{font-size:12.5px;color:var(--muted)} .obj .a{font-size:13px;margin-top:2px} .obj .e{font-size:11.5px;color:var(--muted);font-style:italic;margin-top:2px}
+  .policy{background:var(--crit-bg);color:var(--crit-fg);border-radius:10px;padding:10px 12px;font-size:12px;margin-top:6px}
+  .policy li{margin:4px 0}
+  .stat{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+  .stat:first-child{border-top:none}
+  .pill{display:inline-block;font-size:11px;background:var(--surface2);color:var(--muted);border-radius:6px;padding:3px 8px;margin:3px 5px 0 0}
+  .ok{color:var(--adv-fg)} .bad{color:var(--crit-fg)} .warn{color:var(--rec-fg)}
+  .proc{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+  .proc .box{background:var(--surface);border-radius:16px;padding:22px 26px;width:80%;max-width:300px}
+  .step{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);padding:6px 0}
+  .step.done{color:var(--text)} .step.done .dot{background:var(--accent)} .step.run .dot{background:var(--info);animation:pulse 1s infinite}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:0 0 auto}
+  @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+  .hidden{display:none!important}
+  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span style="font-size:20px">🔧</span><div>ShopFlow-Orchestrator<small>Stress Free Auto Care · inspection → approval</small></div></div>
+    <div class="tabs">
+      <button data-tab="intake" class="active">Intake</button>
+      <button data-tab="customer" disabled>Customer</button>
+      <button data-tab="advisor" disabled>Advisor</button>
+      <button data-tab="status" disabled>Status</button>
+    </div>
+  </header>
+  <main>
+    <section id="tab-intake">
+      <h2>Technician inspection</h2>
+      <div class="card">
+        <label>Technician note (shorthand welcome)</label>
+        <textarea id="note">front lower CA bushings completely torn, play in ball joint, safety hazard; rack &amp; pinion weeping fluid</textarea>
+        <div class="chips" id="presets"></div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div><label>Vehicle</label><select id="vehicle"></select></div>
+          <div><label>Customer</label><select id="customer"></select></div>
+        </div>
+        <div style="margin-top:10px"><label>Odometer (miles)</label><input id="miles" inputmode="numeric" value="92450" style="width:100%;font-family:inherit;font-size:14px;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 12px"></div>
+      </div>
+      <h2>Simulate outages (resilience)</h2>
+      <div class="card" id="toggles">
+        <div class="toggle"><div class="lab">Parts vendor API<small>Off → emergency pricing matrix</small></div><label class="sw"><input type="checkbox" id="t-vendor" checked><span></span></label></div>
+        <div class="toggle"><div class="lab">AI translation layer<small>Off → template fallback copy</small></div><label class="sw"><input type="checkbox" id="t-ai" checked><span></span></label></div>
+      </div>
+      <button class="btn" id="run">▶ Run inspection pipeline</button>
+      <p class="foot">Everything runs on-device — the parser, pricing &amp; copy logic are real, not canned.</p>
+    </section>
+
+    <section id="tab-customer" class="hidden"></section>
+    <section id="tab-advisor" class="hidden"></section>
+    <section id="tab-status" class="hidden"></section>
+  </main>
+</div>
+
+<div id="proc" class="proc hidden"><div class="box">
+  <div style="font-weight:600;margin-bottom:8px">Processing inspection…</div>
+  <div class="step" data-s="0"><span class="dot"></span>Parsing technician note</div>
+  <div class="step" data-s="1"><span class="dot"></span>Sourcing parts &amp; pricing</div>
+  <div class="step" data-s="2"><span class="dot"></span>Writing customer message</div>
+  <div class="step" data-s="3"><span class="dot"></span>Building advisor brief</div>
+</div></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- mock data (the "backend", inlined) ----------
+  var VEHICLES = {
+    crv:{label:"2017 Honda CR-V",year:2017,make:"Honda",model:"CR-V",cls:"suv",miles:92450},
+    f150:{label:"2013 Ford F-150",year:2013,make:"Ford",model:"F-150",cls:"truck",miles:138200},
+    prius:{label:"2018 Toyota Prius",year:2018,make:"Toyota",model:"Prius",cls:"economy",miles:64300}
+  };
+  var CUSTOMERS = {
+    betty:{name:"Betty Alvarez",tier:"PREMIUM",loyaltyYears:8,ltv:14200,sentiment:"positive",lastVisit:"2026-02-11"},
+    northwind:{name:"Northwind Logistics (Fleet)",tier:"FLEET",loyaltyYears:4,ltv:86500,sentiment:"neutral",lastVisit:"2026-06-09"},
+    sean:{name:"Sean Dwyer",tier:"STANDARD",loyaltyYears:1,ltv:620,sentiment:"negative",lastVisit:"2026-05-30"}
+  };
+  var PRESETS = [
+    {l:"Suspension + steering",v:"front lower CA bushings completely torn, play in ball joint, safety hazard; rack & pinion weeping fluid"},
+    {l:"Brakes",v:"rear brake pads metal to metal, rotors warped; front pads at 3mm getting low"},
+    {l:"Electrical",v:"alternator failing, battery weak; serpentine belt cracked"},
+    {l:"Drivetrain",v:"front CV axle boot torn, clicking on turns; tie rod end has play"}
+  ];
+  var SHORT = {"ca":"control arm","lca":"lower control arm","uca":"upper control arm","r&p":"rack and pinion","r & p":"rack and pinion","bj":"ball joint","cv":"constant velocity","wp":"water pump","alt":"alternator","batt":"battery","frt":"front","susp":"suspension","whl":"wheel"};
+  var LEX = [
+    {re:/control arm bushing/,base:"control arm bushing",cat:"suspension",cost:42,hours:2.0,crit:true,em:165},
+    {re:/control arm/,base:"control arm",cat:"suspension",cost:128,hours:2.5,crit:true,em:200},
+    {re:/ball joint/,base:"ball joint",cat:"suspension",cost:58,hours:1.5,crit:true,em:78},
+    {re:/rack (and|&) pinion|steering rack/,base:"rack and pinion",cat:"steering",cost:312,extra:9,hours:3.5,crit:true,em:340},
+    {re:/tie rod/,base:"tie rod end",cat:"steering",cost:34,hours:1.0,crit:true,em:52},
+    {re:/wheel bearing|hub/,base:"wheel bearing",cat:"suspension",cost:96,hours:1.8,crit:true,em:130},
+    {re:/brake pad|\bpads?\b/,base:"brake pads",cat:"brakes",cost:48,hours:1.2,crit:true,em:70},
+    {re:/rotor/,base:"brake rotor",cat:"brakes",cost:62,hours:1.2,crit:true,em:85},
+    {re:/caliper/,base:"brake caliper",cat:"brakes",cost:74,hours:1.5,crit:true,em:95},
+    {re:/\bbrake/,base:"brake service",cat:"brakes",cost:70,hours:1.5,crit:true,em:95},
+    {re:/water pump/,base:"water pump",cat:"engine",cost:88,extra:18,hours:2.5,crit:false,em:145},
+    {re:/radiator/,base:"radiator",cat:"engine",cost:145,hours:2.0,crit:false,em:200},
+    {re:/alternator/,base:"alternator",cat:"electrical",cost:132,hours:1.5,crit:false,em:180},
+    {re:/starter/,base:"starter motor",cat:"electrical",cost:118,hours:1.5,crit:false,em:160},
+    {re:/battery/,base:"battery",cat:"electrical",cost:165,hours:0.5,crit:false,em:180},
+    {re:/serpentine|drive belt/,base:"serpentine belt",cat:"engine",cost:32,hours:0.8,crit:false,em:60},
+    {re:/cv (axle|joint|boot)|halfshaft/,base:"CV axle",cat:"drivetrain",cost:78,hours:2.0,crit:false,em:140},
+    {re:/\btire|tread/,base:"tire",cat:"tires",cost:142,hours:0.5,crit:true,em:130},
+    {re:/spark plug|ignition coil/,base:"spark plugs",cat:"engine",cost:56,hours:1.2,crit:false,em:90}
+  ];
+  var CUES = [
+    {re:/safety hazard|unsafe|dangerous|will fail|metal to metal|separating|completely (gone|worn|torn)|broken|cracked|severe/,sev:3,word:"critical"},
+    {re:/\bplay\b|torn|worn|leaking|weeping|seeping|\bleak\b|grinding|warped|noisy|corroded|loose|low\b/,sev:2,word:"wear"},
+    {re:/monitor|slight|minor|beginning|starting to|recommend|keep an eye|trace|3mm|getting low/,sev:1,word:"early wear"}
+  ];
+  var POS = ["left","right","front","rear","upper","lower","inner","outer"];
+  var CAT = {
+    suspension:{friendly:"suspension",why:"It keeps your wheels connected and your ride stable.",feel:"You might feel clunking over bumps or the car wandering.",safe:"Worn suspension parts make handling unstable and wear tires fast."},
+    steering:{friendly:"steering",why:"It's what lets you steer smoothly and confidently.",feel:"You might feel looseness or hear a whine when turning.",safe:"A failing steering part can fail and make the car hard to steer."},
+    brakes:{friendly:"braking system",why:"It's what stops your car — your most important safety system.",feel:"You might hear grinding or notice longer stops.",safe:"Brake wear directly increases how long it takes to stop."},
+    drivetrain:{friendly:"drivetrain",why:"It delivers power from the engine to the wheels.",feel:"You might hear clicking when turning.",safe:"Left alone it leads to losing power to a wheel."},
+    engine:{friendly:"engine",why:"It keeps your engine running cool and reliable.",feel:"You might see the temperature climb or spot a leak.",safe:"Caught early this is far cheaper than the damage it prevents."},
+    electrical:{friendly:"electrical system",why:"It keeps your car starting and charging reliably.",feel:"You might notice slow starts or dim lights.",safe:"Left alone it eventually leaves you unable to start."},
+    tires:{friendly:"tires",why:"Your tires are the only thing connecting you to the road.",feel:"You might feel less grip in the rain.",safe:"Tire condition is the biggest factor in stopping distance."}
+  };
+  var CLASS_MULT={economy:0.9,midsize:1.0,suv:1.1,truck:1.15,luxury:1.5};
+  var CLASS_LABOR={economy:-10,midsize:0,suv:8,truck:12,luxury:30};
+
+  // ---------- engine ----------
+  function expand(t){
+    t=" "+t.toLowerCase()+" ";
+    Object.keys(SHORT).sort(function(a,b){return b.length-a.length}).forEach(function(k){
+      var e=k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      t=t.replace(new RegExp("(^|[^a-z0-9])"+e+"(?=[^a-z0-9]|$)","gi"),function(m,p1){return p1+SHORT[k]});
+    });
+    return t.trim();
+  }
+  function parse(note){
+    var clauses=expand(note).split(/[;,\n]|\band\b/).map(function(c){return c.trim()}).filter(Boolean);
+    var out=[],pend=0;
+    clauses.forEach(function(c){
+      var ent=null;
+      for(var i=0;i<LEX.length;i++){ if(LEX[i].re.test(c)){ent=LEX[i];break;} }
+      var cue=null; for(var j=0;j<CUES.length;j++){ if(CUES[j].re.test(c)){cue=CUES[j];break;} }
+      if(!ent){ if(cue&&cue.sev>=2){ if(out.length) out[out.length-1].sev=Math.max(out[out.length-1].sev,cue.sev); else pend=Math.max(pend,cue.sev);} return; }
+      var pos=POS.filter(function(p){return new RegExp("\\b"+p+"\\b").test(c)});
+      var side=pos.indexOf("left")>=0?"left":pos.indexOf("right")>=0?"right":pos.indexOf("front")>=0?"front":pos.indexOf("rear")>=0?"rear":"";
+      var sev=cue?cue.sev:(ent.crit?2:1);
+      if(ent.crit&&/\bplay\b|broken|cracked|separating/.test(c)) sev=3;
+      if(ent.crit) sev=Math.max(sev,2);
+      if(pend){ sev=Math.max(sev,pend); pend=0; }
+      var cond=(c.match(/torn|worn|leaking|weeping|seeping|broken|cracked|grinding|warped|noisy|loose|low|play|metal to metal/)||["worn"])[0];
+      out.push({ent:ent,cat:ent.cat,base:ent.base,comp:(pos.length?pos.join(" ")+" ":"")+ent.base,side:side,sev:sev,cond:cond});
+    });
+    return out;
+  }
+  function band(cost){ return cost<=50?55:cost<=150?45:cost<=400?38:cost<=800?30:25; }
+  function price(reps,veh,cust,vendorOn){
+    var rate=140+(CLASS_LABOR[veh.cls]||0)+(cust.tier==="FLEET"?-15:0);
+    var mult=CLASS_MULT[veh.cls]||1, emUsed=false;
+    var items=reps.map(function(r){
+      var parts,em=false;
+      if(vendorOn){ parts=Math.round(((r.ent.cost+(r.ent.extra||0))*mult)*100)/100; }
+      else { parts=Math.round((r.ent.em*1.85)*100)/100; em=true; emUsed=true; }
+      var labor=Math.round(r.ent.hours*rate*100)/100;
+      var pm=band(parts)-(em?8:0)-(cust.tier==="FLEET"?10:0); if(pm<12)pm=12;
+      var retail=Math.round((parts*(1+pm/100)+labor)*100)/100;
+      return {r:r,parts:parts,labor:labor,hours:r.ent.hours,rate:rate,pm:pm,em:em,retail:retail};
+    });
+    return {items:items,rate:rate,emUsed:emUsed};
+  }
+  function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+  function title(s){return s.replace(/\b\w/g,function(m){return m.toUpperCase()});}
+  function money(n){return "$"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+  function customerCopy(it,veh,aiOn){
+    var r=it.r, cc=CAT[r.cat]||CAT.engine, v=veh.year+" "+veh.make+" "+veh.model;
+    var ttl=title(r.comp)+(r.side?" — "+r.side:"");
+    if(!aiOn){
+      return {title:ttl,sev:r.sev,price:it.retail,
+        body:"Our technician flagged the "+(cc.friendly)+" during your inspection and recommends addressing it. Your advisor will walk you through exactly what they found.",
+        safe:r.sev===3?"This is a safety item — we recommend taking care of it before your next drive.":"Addressing this soon prevents a bigger repair later.",
+        fb:true};
+    }
+    var open=r.sev===3?("During your "+v+"'s inspection, our technician found a safety issue with the "+r.comp+"."):
+             r.sev===2?("During your "+v+"'s inspection, we found the "+r.comp+" is wearing out and should be taken care of soon."):
+             ("During your "+v+"'s inspection we noticed the "+r.comp+" starting to wear — nothing urgent, just keep it on your radar.");
+    var safe=r.sev===3?("This one affects your safety, so we recommend handling it before your next drive. "+cc.safe):
+             r.sev===2?("Not an emergency today, but addressing it soon prevents a costlier problem later. "+cc.safe):
+             ("No action needed right now — we'll keep an eye on it at your next visit.");
+    return {title:ttl,sev:r.sev,price:it.retail,body:open+" "+cap(cc.why)+" "+cc.feel,safe:safe,fb:false};
+  }
+
+  function buildSMS(veh,buckets,totUrg){
+    var v=veh.year+" "+veh.make+" "+veh.model, L=[];
+    L.push("ShopFlow: Important update on your "+v+": "+buckets.crit.length+" item"+(buckets.crit.length===1?"":"s")+" we'd like to address today.");
+    if(buckets.crit.length){ L.push("Safety items:\n"+buckets.crit.map(function(i){return "- "+i.title+": "+money(i.price)}).join("\n")); L.push("Today's safety total: "+money(totUrg)); }
+    if(buckets.rec.length){ L.push("Recommended:\n"+buckets.rec.map(function(i){return "- "+i.title+": "+money(i.price)}).join("\n")); }
+    L.push("Review & approve: approve.shopflow.app/r/…");
+    L.push("Reply STOP to opt out.");
+    return L.join("\n\n");
+  }
+
+  function advisor(priced,veh,cust,miles,aiOn,degraded){
+    var v=veh.year+" "+veh.make+" "+veh.model;
+    var crit=priced.items.filter(function(i){return i.r.sev===3});
+    var total=priced.items.reduce(function(s,i){return s+i.retail},0);
+    var critSum=crit.reduce(function(s,i){return s+i.retail},0);
+    var mile=miles?miles.toLocaleString("en-US"):"current";
+    var tp=priced.items.map(function(it){
+      var r=it.r, hook=r.sev===3?('"I want to start with the most important thing we found on your '+v+' at '+mile+' miles — the '+r.comp+". It's a safety item, so I'd feel bad not telling you directly.\""):
+        r.sev===2?('"Your '+v+' is at '+mile+' miles and the '+r.comp+' is wearing out — catching it now is a lot cheaper than waiting for it to fail."'):
+        ('"One more to keep on your radar — the '+r.comp+'. Not urgent, just want you informed."');
+      return {hook:hook,cost:money(it.retail)+" all-in: parts "+money(it.parts)+", "+it.hours.toFixed(1)+"h labor at "+money(it.rate)+"/hr."};
+    });
+    var obj=[
+      {q:'"That\'s more than I expected / can\'t afford all of it."',a:"Totally understand. Let's split it into what keeps you safe today versus what we can schedule — and we have 6-month financing if it helps.",e:"Safety-first total is "+money(critSum)+" of the "+money(total)+" estimate. "+(cust.loyaltyYears?cust.loyaltyYears+"-year customer, LTV "+money(cust.ltv)+" — protect the relationship.":"New customer — set the tone.")},
+      {q:'"How do I know I really need this?"',a:"Great question. Our technician documented it with photos — I'll text them so you can see exactly what they saw, and you're welcome to a second opinion.",e:"Inspection photos + notes attached to the RO."},
+      {q:'"My car drives fine, can it wait?"',a:"It often drives fine right up until it doesn't — that's the tricky part. The technician caught it early, which is best-case for your wallet and safety.",e:crit.length?crit.map(function(i){return i.r.base}).join(", ")+" are the safety items.":"No critical items today — be honest the rest can be scheduled."}
+    ];
+    var esc=[];
+    if(crit.length) esc.push("Critical-safety item present — get an explicit approve/decline on record.");
+    if(total>=3000) esc.push("Estimate ≥ $3,000 — service manager approves before quoting.");
+    if(cust.tier==="FLEET") esc.push("Fleet customer — send approval link to the fleet manager with the PO field.");
+    if(cust.sentiment==="negative") esc.push("Recent negative sentiment — lead with the itemized breakdown, offer the manager.");
+    if(degraded) esc.push("Emergency pricing used — verify with vendor before the customer commits.");
+    var nba=crit.length?"Lead with the safety item and get a yes/no first; bundle the rest as a planned follow-up.":
+            cust.tier==="FLEET"?"Send the approval link to the fleet manager; emphasize minimized downtime.":
+            total>1500?"Offer financing up front; present the estimate in priority tiers.":"Quote in full; ask which items they'd approve today.";
+    return {snapshot:cust.tier+" tier · "+(cust.loyaltyYears?cust.loyaltyYears+"y loyal":"new")+" · LTV "+money(cust.ltv)+" · "+cust.sentiment,nba:nba,tp:tp,obj:obj,esc:esc,fb:!aiOn};
+  }
+
+  // ---------- state + render ----------
+  var STATE=null;
+  function run(){
+    var note=$("#note").value, veh=VEHICLES[$("#vehicle").value], cust=CUSTOMERS[$("#customer").value];
+    var miles=parseInt($("#miles").value,10)||veh.miles;
+    var vendorOn=$("#t-vendor").checked, aiOn=$("#t-ai").checked;
+    var reps=parse(note);
+    if(!reps.length){ alert("No repairs detected — try the preset chips or mention a component (brakes, ball joint, alternator…)."); return; }
+    var priced=price(reps,veh,cust,vendorOn);
+    var degraded=!vendorOn||!aiOn;
+    var copies=priced.items.map(function(it){return customerCopy(it,veh,aiOn)});
+    var buckets={crit:[],rec:[],adv:[]};
+    copies.forEach(function(c){ (c.sev===3?buckets.crit:c.sev===2?buckets.rec:buckets.adv).push(c); });
+    var totUrg=buckets.crit.reduce(function(s,i){return s+i.price},0);
+    var subtotal=priced.items.reduce(function(s,i){return s+i.retail},0);
+    var tax=Math.round(subtotal*0.0775*100)/100, grand=Math.round((subtotal+tax)*100)/100;
+    var fallbacks=[]; if(!vendorOn){fallbacks.push("vendor_api_unavailable","emergency_pricing_invoked");} if(!aiOn){fallbacks.push("llm_translator_failure");}
+    STATE={veh:veh,cust:cust,miles:miles,priced:priced,copies:copies,buckets:buckets,totUrg:totUrg,subtotal:subtotal,tax:tax,grand:grand,
+      degraded:degraded,fallbacks:fallbacks,vendorOn:vendorOn,aiOn:aiOn,approved:false,
+      advisor:advisor(priced,veh,cust,miles,aiOn,degraded)};
+    showProcessing(function(){ renderAll(); enableTabs(); go("customer"); });
+  }
+
+  function renderAll(){ renderCustomer(); renderAdvisor(); renderStatus(); }
+
+  function renderCustomer(){
+    var s=STATE,v=s.veh.year+" "+s.veh.make+" "+s.veh.model;
+    var html="";
+    if(s.degraded) html+='<div class="banner">⚠︎ Degraded run — a team member will follow up to confirm details. Estimate still delivered.</div>';
+    html+='<h2>Customer text message</h2><div class="phone"><div class="who">Stress Free Auto · now</div><div class="bubble">'+esc(buildSMS(s.veh,s.buckets,s.totUrg))+'</div></div>';
+    html+='<h2>Customer estimate · tap an item</h2><div class="card"><div style="font-weight:600;font-size:15px">Your '+esc(s.veh.model)+' inspection</div><div style="font-size:12.5px;color:var(--muted)">'+s.buckets.crit.length+' safety · '+s.buckets.rec.length+' recommended · '+s.buckets.adv.length+' monitor</div>';
+    s.copies.forEach(function(c,i){
+      var b=c.sev===3?"b-crit":c.sev===2?"b-rec":"b-adv", lab=c.sev===3?"Safety":c.sev===2?"Recommended":"Monitor";
+      html+='<div class="li" data-li="'+i+'"><div class="li-h"><span class="li-t">'+esc(c.title)+'</span><span class="li-p">'+money(c.price)+'</span></div><span class="badge '+b+'">'+lab+'</span>'+
+        '<div class="li-body"><p class="li-note">'+esc(c.body)+'</p><div class="li-safe">'+esc(c.safe)+'</div>'+(c.fb?'<div class="li-cue">↳ template fallback copy (AI offline)</div>':'')+'</div></div>';
+    });
+    html+='<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:10px">'+
+      '<div class="totals"><span>Safety total today</span><span><b>'+money(s.totUrg)+'</b></span></div>'+
+      '<div class="totals"><span>Full estimate</span><span>'+money(s.subtotal)+'</span></div>'+
+      '<div class="totals"><span>Tax (est.)</span><span>'+money(s.tax)+'</span></div>'+
+      '<div class="totals"><span><b>Total</b></span><span><b>'+money(s.grand)+'</b></span></div></div>'+
+      '<button class="btn" id="approve">'+(s.approved?'✓ Approved — thank you!':'Approve safety items · '+money(s.totUrg))+'</button></div>';
+    $("#tab-customer").innerHTML=html;
+    Array.prototype.forEach.call(document.querySelectorAll("#tab-customer .li"),function(el){ el.onclick=function(){el.classList.toggle("open")}; });
+    var ap=$("#approve"); if(ap) ap.onclick=function(){ s.approved=true; ap.textContent="✓ Approved — thank you!"; ap.style.background="var(--accent-d)"; renderStatus(); };
+  }
+
+  function renderAdvisor(){
+    var a=STATE.advisor, init=STATE.cust.name.split(" ").map(function(w){return w[0]}).slice(0,2).join("");
+    var html='<h2>Advisor cheat sheet · internal</h2><div class="card">';
+    if(a.fb) html+='<div class="banner">Template brief (AI offline) — still actionable.</div>';
+    html+='<div style="display:flex;align-items:center;gap:11px;margin-bottom:12px"><div class="ava">'+esc(init)+'</div><div><div style="font-weight:600;font-size:14px">'+esc(STATE.cust.name)+'</div><div style="font-size:12px;color:var(--muted)">'+esc(a.snapshot)+'</div></div></div>';
+    html+='<div style="background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:13px"><b>Next best action:</b> '+esc(a.nba)+'</div>';
+    html+='<h2 style="margin:16px 0 6px">Talking points</h2>';
+    a.tp.forEach(function(t){ html+='<div class="tp"><div class="hook">'+esc(t.hook)+'</div><div class="sub">'+esc(t.cost)+'</div></div>'; });
+    html+='<h2 style="margin:16px 0 6px">Objection handling</h2>';
+    a.obj.forEach(function(o){ html+='<div class="tp obj"><div class="q">'+esc(o.q)+'</div><div class="a">'+esc(o.a)+'</div><div class="e">'+esc(o.e)+'</div></div>'; });
+    html+='<div class="policy"><b>Policy guardrails</b><ul style="margin:6px 0 0;padding-left:18px">'+a.esc.map(function(e){return "<li>"+esc(e)+"</li>"}).join("")+'</ul></div></div>';
+    $("#tab-advisor").innerHTML=html;
+  }
+
+  function renderStatus(){
+    var s=STATE;
+    var html='<h2>Pipeline status</h2><div class="card">';
+    html+='<div class="stat"><span>Result</span><span class="'+(s.degraded?"warn":"ok")+'">'+(s.degraded?"completed · degraded":"completed · healthy")+'</span></div>';
+    html+='<div class="stat"><span>Repairs priced</span><span>'+s.priced.items.length+'</span></div>';
+    html+='<div class="stat"><span>Grand total</span><span>'+money(s.grand)+'</span></div>';
+    html+='<div class="stat"><span>Customer approval</span><span class="'+(s.approved?"ok":"")+'">'+(s.approved?"✓ approved":"awaiting")+'</span></div>';
+    html+='<div class="stat"><span>Human review</span><span class="'+(s.degraded?"bad":"ok")+'">'+(s.degraded?"required":"not needed")+'</span></div></div>';
+    html+='<h2>Dependencies</h2><div class="card">';
+    html+='<div class="stat"><span>Parts vendor API</span><span class="'+(s.vendorOn?"ok":"bad")+'">'+(s.vendorOn?"● online":"● offline → emergency matrix")+'</span></div>';
+    html+='<div class="stat"><span>AI translation</span><span class="'+(s.aiOn?"ok":"bad")+'">'+(s.aiOn?"● online":"● offline → templates")+'</span></div>';
+    html+='<div class="stat"><span>Note parser</span><span class="ok">● online</span></div></div>';
+    if(s.fallbacks.length){ html+='<h2>Fallbacks triggered</h2><div class="card">'+s.fallbacks.map(function(f){return '<span class="pill">'+esc(f)+'</span>'}).join("")+'</div>'; }
+    html+='<h2>Human review queue</h2><div class="card">';
+    if(s.degraded){ html+='<div class="stat" style="border:none"><span><b>P2</b> high_value_with_fallback</span><span class="warn">pending</span></div><div style="font-size:11.5px;color:var(--muted)">job auto-flagged · advisor + customer payloads still delivered</div>'; }
+    else { html+='<div class="empty" style="padding:20px">Nothing flagged — clean run ✓</div>'; }
+    html+='</div><button class="btn sec" id="rerun">↻ Change inputs &amp; run again</button>';
+    $("#tab-status").innerHTML=html;
+    var rr=$("#rerun"); if(rr) rr.onclick=function(){ go("intake"); };
+  }
+
+  // ---------- ui plumbing ----------
+  function $(s){return document.querySelector(s);}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function go(tab){
+    ["intake","customer","advisor","status"].forEach(function(t){ $("#tab-"+t).classList.toggle("hidden",t!==tab); });
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){ b.classList.toggle("active",b.dataset.tab===tab); });
+    window.scrollTo(0,0);
+  }
+  function enableTabs(){ Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){ b.disabled=false; }); }
+  function showProcessing(done){
+    var ov=$("#proc"); ov.classList.remove("hidden");
+    var steps=document.querySelectorAll("#proc .step"); steps.forEach(function(s){s.className="step";});
+    var i=0;
+    (function tick(){
+      if(i>0) steps[i-1].className="step done";
+      if(i<steps.length){ steps[i].className="step run"; i++; setTimeout(tick,300); }
+      else { setTimeout(function(){ ov.classList.add("hidden"); done(); },200); }
+    })();
+  }
+
+  // init
+  PRESETS.forEach(function(p){ var c=document.createElement("span"); c.className="chip"; c.textContent=p.l; c.onclick=function(){$("#note").value=p.v;}; $("#presets").appendChild(c); });
+  Object.keys(VEHICLES).forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=VEHICLES[k].label; $("#vehicle").appendChild(o); });
+  Object.keys(CUSTOMERS).forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=CUSTOMERS[k].name+" ("+CUSTOMERS[k].tier+")"; $("#customer").appendChild(o); });
+  $("#vehicle").value="crv"; $("#customer").value="betty";
+  $("#vehicle").onchange=function(){ $("#miles").value=VEHICLES[this.value].miles; };
+  $("#run").onclick=run;
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){ b.onclick=function(){ if(!b.disabled) go(b.dataset.tab); }; });
+  if(location.hash==="#demo"){ run(); }
+})();
+</script>
+</body>
+</html>

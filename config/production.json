@@ -1,0 +1,6 @@
+{
+  "circuitBreakerThreshold": 8,
+  "circuitBreakerCooldownMs": 45000,
+  "perStageTimeoutMs": 8000,
+  "flagForReviewThresholdUsd": 2000
+}

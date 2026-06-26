@@ -1,0 +1,2 @@
+# This directory holds runtime logs and the human-review JSONL queue.
+# Contents are gitignored; this file keeps the directory in version control.

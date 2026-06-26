@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build artifacts (generated preview screenshots / video frames)
+build/
+preview.html
+
+# Environment
+.env
+.env.local
+
+# Logs & runtime output
+logs/*.log
+logs/*.jsonl
+!logs/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Coverage
+coverage/
+*.lcov
+
+# --- portfolio publish ---
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

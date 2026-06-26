@@ -1,0 +1,18 @@
+{
+  "inspectionId": "insp_2026_06_24_0001",
+  "shopId": "shop_sfac_017",
+  "technicianId": "tech_marcus",
+  "customerId": "cust_regular_betty",
+  "customerPhone": "+15555551234",
+  "vin": "2HKRW2H53HH123456",
+  "odometerMiles": 92450,
+  "technicianNotes": "front lower CA bushings completely torn, play in ball joint, safety hazard; rack & pinion weeping fluid; rear brake pads at 3mm getting low",
+  "digitalItems": [
+    { "component": "cabin air filter", "status": "attention", "note": "dirty, recommend replacement" },
+    { "component": "battery", "status": "pass", "note": "tested good, 620 CCA" }
+  ],
+  "photoUrls": [
+    "https://cdn.shopflow.app/insp/0001/ball-joint.jpg",
+    "https://cdn.shopflow.app/insp/0001/rack-leak.jpg"
+  ]
+}

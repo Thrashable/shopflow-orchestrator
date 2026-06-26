@@ -1,0 +1,4 @@
+{
+  "circuitBreakerThreshold": 3,
+  "flagForReviewThresholdUsd": 500
+}
